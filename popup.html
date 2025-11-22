@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI summariser</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
+
+    <style>
+        .material-symbols-rounded {
+    font-variation-settings:
+      'FILL' 1,
+      'wght' 300,
+      'GRAD' 0,
+      'opsz' 24;
+}
+       /* Light Mode */
+body.light {
+    min-width: 260px;
+    padding: 22px;
+    font-family: "Inter", sans-serif;
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(20px);
+    color: #111;
+    letter-spacing: -0.2px;
+}
+
+/* Dark Mode */
+body.dark {
+    min-width: 260px;
+    padding: 22px;
+    font-family: "Inter", sans-serif;
+    background: rgba(20, 20, 20, 0.4);
+    backdrop-filter: blur(20px);
+    color: #f5f5f5;
+    letter-spacing: -0.2px;
+}
+
+/* Fade-in animation */
+body.light, body.dark {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    animation: slideIn 0.6s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.options {
+    margin-bottom: 16px;
+}
+
+/* Select */
+.select-wrapper {
+    position: relative;
+}
+
+.select-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #555;
+    border-bottom: 2px solid #555;
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(10px);
+
+    font-size: 0.95rem;
+    color: #111;
+    transition: 0.25s ease;
+
+    -webkit-appearance: none;
+       -moz-appearance: none;
+            appearance: none;
+}
+
+body.dark select {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f5f5f5;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+select option {
+    background: #ffffff;
+    color: #111;
+    padding: 10px;
+    font-size: 0.92rem;
+    border-bottom: 1px solid #eaeaea;
+}
+
+select option:hover {
+    background: #f2f2f2;
+}
+
+select option:checked {
+    background: #eaeaea linear-gradient(#eaeaea, #eaeaea);
+    font-weight: 500;
+}
+
+/* Buttons */
+button {
+    width: 48%;
+    padding: 11px 0;
+    margin: 8px 1%;
+    border: none;
+
+    background: rgba(17, 17, 17, 0.85);
+    color: #fff;
+    border-radius: 14px;
+
+    font-size: 0.93rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    transition: 0.25s ease, transform 0.2s ease;
+    backdrop-filter: blur(8px);
+}
+
+button:hover {
+    background: rgba(0, 0, 0, 0.9);
+    transform: translateY(-2px) scale(1.02);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+body.dark button {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+/* Result box */
+#result {
+    margin-top: 18px;
+    padding: 14px;
+
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    backdrop-filter: blur(14px);
+
+    font-size: 0.87rem;
+    color: #222;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    min-height: 90px;
+
+    animation: fadeIn 0.6s ease-out;
+}
+
+body.dark #result {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ddd;
+}
+
+
+/* Light Mode (default) */
+body.light {
+    background: #ffffff;
+    color: #111;
+}
+
+/* Dark Mode */
+body.dark {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(20px);
+    color: #f5f5f5;
+}
+
+/* Anything specific you want to invert */
+body.dark #result {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ddd;
+}
+
+body.dark .selected,
+body.dark .options li {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #eee !important;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+body.dark button {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+.theme-toggle-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+/* Round button */
+.theme-toggle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.35);
+
+    transition: 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hover effect */
+.theme-toggle:hover {
+    background: rgba(255,255,255,0.45);
+}
+
+/* Icons */
+.theme-toggle .icon {
+    position: absolute;
+    font-size: 20px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Sun visible in light mode */
+body.light .theme-toggle .sun {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.light .theme-toggle .moon {
+    opacity: 0;
+    transform: scale(0.5);
+}
+
+/* Moon visible in dark mode */
+body.dark .theme-toggle .sun {
+    opacity: 0;
+    transform: scale(0.5);
+}
+
+body.dark .theme-toggle .moon {
+    opacity: 1;
+    transform: scale(1);
+}
+.material-symbols-rounded {
+    font-variation-settings:
+        'FILL' 1,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24;
+    font-size: 22px !important;
+}
+body.light .theme-toggle .sun {
+    color: #222 !important; /* dark sun */
+}
+
+body.dark .theme-toggle .sun {
+    color: #fff !important; /* white sun in dark mode */
+}
+
+
+
+body.dark .theme-toggle .moon {
+    color: #fff !important;
+    opacity: 1;
+}
+
+/* override any hidden state */
+.theme-toggle .sun,
+.theme-toggle .moon {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+.button-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+/* Summarise button styling */
+.btn-summarise {
+    flex: 1;
+    background: #2563eb; /* blue */
+    color: white;
+}
+
+/* Copy button styling */
+.btn-copy {
+    flex: 1;
+    background: #10b981; /* green */
+    color: white;
+}
+
+.btn-summarise:hover {
+    background: #1e4fd4;
+}
+
+.btn-copy:hover {
+    background: #0d9b6b;
+}
+    </style>
+</head>
+
+<body class="light">
+    <h2>Vibe AI Web Assistant</h2>
+   <div class="theme-toggle-container">
+    <button id="themeToggle" class="theme-toggle">
+        <span class="icon sun material-symbols-rounded">light_mode</span>
+        <span class="icon moon material-symbols-rounded">dark_mode</span>
+    </button>
+</div>
+    <div class="options">
+        <div class="select-wrapper">
+        <select id="summary-type">
+            <option value="brief">Brief</option>
+            <option value="detailed">Detailed</option>
+            <option value="bullet">Bullet Points</option>
+        </select></div>
+    </div>
+    
+   <div class="button-row">
+    <button id="summarise" class="btn-summarise">Summarise</button>
+    <button id="Copy" class="btn-copy">Copy</button>
+</div>
+
+    <button id="quiz">Generate Quiz</button>
+    <pre id="result">Select a type and click summarise...</pre>
+<script src="popup.js"></script>
+
+</body>
+</html>
